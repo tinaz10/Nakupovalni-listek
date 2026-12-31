@@ -6,55 +6,97 @@
 <title>Nakupovalni listek</title>
 <style>
   :root { color-scheme: light; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
-  body { margin: 0; background: #fff7ed; color: #1f2937; }
-  main { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; }
-  h1 { margin: 8px 0 4px; font-size: 2rem; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: #1f2937; min-height: 100vh;
+    background:
+      radial-gradient(circle at 8% 12%, rgba(251,146,60,.28), transparent 26%),
+      radial-gradient(circle at 92% 18%, rgba(132,204,22,.22), transparent 24%),
+      radial-gradient(circle at 88% 88%, rgba(251,191,36,.25), transparent 28%),
+      linear-gradient(160deg, #fff7ed, #fffbeb 55%, #f0fdf4);
+  }
+  body::before {
+    content: "🥦 🍞 🥛 🍎 🐱"; position: fixed; inset: auto 12px 10px auto;
+    font-size: 1.6rem; letter-spacing: .35rem; opacity: .35; pointer-events: none;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 56px; }
+  h1 { margin: 8px 0 4px; font-size: 2.1rem; }
   h2 { margin: 28px 0 10px; font-size: 1.1rem; }
   .muted { color: #6b7280; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   button, input, select { font: inherit; }
-  .chip { border: 1px solid #fdba74; background: #fff; border-radius: 999px; padding: 8px 14px; cursor: pointer; }
-  .chip.selected { background: #ea580c; border-color: #ea580c; color: #fff; font-weight: 600; }
-  form.add { display: grid; grid-template-columns: 1fr 110px; gap: 8px; margin-top: 12px; }
-  form.add select { grid-column: 1 / -1; }
-  input, select { border: 1px solid #d1d5db; border-radius: 12px; padding: 12px; background: #fff; min-width: 0; }
-  .primary { grid-column: 1 / -1; border: 0; border-radius: 12px; padding: 13px; background: #ea580c; color: #fff; font-weight: 700; cursor: pointer; }
-  .secondary { border: 1px dashed #ea580c; color: #c2410c; background: #fff; border-radius: 12px; padding: 11px 14px; cursor: pointer; white-space: nowrap; }
   .row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: stretch; }
-  form.add .row { grid-column: 1 / -1; }
+  select, input {
+    width: 100%; min-width: 0; border: 1px solid rgba(234,88,12,.28); border-radius: 16px;
+    padding: 13px 42px 13px 15px; background: rgba(255,255,255,.92); color: #1f2937;
+    box-shadow: 0 8px 24px rgba(154,52,18,.08); outline: none;
+  }
+  input { padding-right: 15px; }
+  select {
+    appearance: none; cursor: pointer; font-weight: 600;
+    background-image: linear-gradient(45deg, transparent 50%, #ea580c 50%), linear-gradient(135deg, #ea580c 50%, transparent 50%);
+    background-position: calc(100% - 22px) 55%, calc(100% - 16px) 55%;
+    background-size: 6px 6px; background-repeat: no-repeat;
+  }
+  select:focus, input:focus { border-color: #ea580c; box-shadow: 0 0 0 4px rgba(234,88,12,.16); }
+  .secondary {
+    border: 1px dashed #ea580c; color: #c2410c; background: rgba(255,255,255,.92);
+    border-radius: 16px; padding: 11px 15px; cursor: pointer; white-space: nowrap; font-weight: 700;
+  }
+  form.add { display: grid; gap: 10px; margin-top: 12px; }
+  .qty { display: grid; grid-template-columns: auto 76px auto 1fr; gap: 8px; align-items: stretch; }
+  .step {
+    width: 48px; border: 0; border-radius: 16px; background: #ffedd5; color: #9a3412;
+    font-size: 1.3rem; font-weight: 800; cursor: pointer;
+  }
+  .primary {
+    border: 0; border-radius: 16px; padding: 14px; background: #ea580c; color: #fff;
+    font-weight: 800; cursor: pointer; box-shadow: 0 10px 24px rgba(234,88,12,.25);
+  }
+  .notice { min-height: 1.4em; color: #166534; font-weight: 600; }
   .category { margin-top: 22px; }
   .category h3 { margin: 0 0 8px; font-size: 1rem; }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-  li { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid #fed7aa; border-radius: 14px; padding: 12px; }
+  li {
+    display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,.94);
+    border: 1px solid #fed7aa; border-radius: 16px; padding: 12px;
+    box-shadow: 0 6px 18px rgba(154,52,18,.06);
+  }
   li.done .name { text-decoration: line-through; color: #6b7280; }
   .check { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #ea580c; background: #fff; cursor: pointer; flex: none; }
   li.done .check { background: #ea580c; color: #fff; }
-  .name { flex: 1; font-weight: 600; overflow-wrap: anywhere; }
-  .qty { color: #6b7280; }
+  .name { flex: 1; font-weight: 650; overflow-wrap: anywhere; }
+  .badge { background: #ffedd5; color: #9a3412; border-radius: 999px; padding: 4px 10px; font-weight: 700; white-space: nowrap; }
   .delete { border: 0; background: transparent; font-size: 1.2rem; cursor: pointer; padding: 6px; }
-  .empty { background: #fff; border: 1px dashed #fdba74; border-radius: 14px; padding: 18px; }
+  .empty { background: rgba(255,255,255,.9); border: 1px dashed #fdba74; border-radius: 16px; padding: 18px; }
+  @media (max-width: 520px) { .qty { grid-template-columns: auto 64px auto 1fr; } }
 </style>
 </head>
 <body>
 <main>
   <h1>🛒 Nakupovalni listek</h1>
-  <p class="muted">Listek se shrani v tem brskalniku.</p>
+  <p class="muted">Listek se shrani v tem brskalniku. Kategorijo izbere sam glede na izdelek.</p>
 
   <h2 id="storeTitle">Trgovina</h2>
   <div class="row">
     <select id="storeSelect" aria-label="Trgovina"></select>
-    <button class="secondary" id="addStore" type="button">+ Dodaj trgovino</button>
+    <button class="secondary" id="addStore" type="button">+ Dodaj</button>
   </div>
 
   <h2>Dodaj izdelek</h2>
   <form class="add" id="addForm">
     <input id="itemName" placeholder="Ime izdelka" required autocomplete="off">
-    <input id="itemQty" placeholder="Količina" autocomplete="off">
-    <div class="row">
-      <select id="itemCategory" aria-label="Kategorija"></select>
-      <button class="secondary" id="addCategory" type="button">+ Dodaj kategorijo</button>
+    <label class="muted" for="qtyAmount">Količina</label>
+    <div class="qty">
+      <button class="step" id="qtyMinus" type="button" aria-label="Zmanjšaj količino">−</button>
+      <input id="qtyAmount" type="number" min="0" step="any" value="1" inputmode="decimal">
+      <button class="step" id="qtyPlus" type="button" aria-label="Povečaj količino">+</button>
+      <select id="qtyUnit" aria-label="Enota">
+        <option>kos</option><option>g</option><option>kg</option><option>ml</option><option>l</option>
+        <option>pakiranje</option><option>škatla</option><option>vrečka</option><option>steklenica</option><option>plastenka</option>
+      </select>
     </div>
     <button class="primary" type="submit">Dodaj na listek</button>
+    <div class="notice" id="notice" aria-live="polite"></div>
   </form>
 
   <h2 id="listTitle">Na listku</h2>
@@ -63,41 +105,51 @@
 <script>
 const defaultStores = ["E.Leclerc", "Eurospin", "Hofer", "Jager", "Lidl", "Mercator", "Spar", "Tuš"];
 const defaultCategories = ["Gospodinjstvo", "Kruh in pecivo", "Meso in ribe", "Mlečni izdelki", "Osnovna živila", "Pijača", "Sadje in zelenjava", "Sladko in prigrizki", "Veganski izdelki", "Za Fonzija", "Drugo"];
+const rules = [
+  ["Za Fonzija", ["mačj", "macj", "fonzi", "briket", "mačja hrana", "macja hrana", "pesek za mač"]],
+  ["Veganski izdelki", ["vegan", "tofu", "sejtan", "tempeh", "sojin", "ovseni napitek", "mandljev napitek", "rastlinski sir", "rastlinsko meso"]],
+  ["Zamrznjena hrana", ["zamrznjen", "sladoled"]],
+  ["Kruh in pecivo", ["kruh", "žemlj", "zemlj", "rogljič", "rogljic", "pecivo", "toast", "bageta", "tortilj"]],
+  ["Mlečni izdelki", ["mleko", "jogurt", "sir", "maslo", "skuta", "smetana", "kefir", "jajc"]],
+  ["Meso in ribe", ["meso", "piščan", "piscan", "goved", "svinj", "šunka", "sunka", "salama", "klobas", "riba", "losos", "tuna", "školjk", "skoljk"]],
+  ["Sadje in zelenjava", ["jabolk", "banan", "hrušk", "hrusk", "pomaranč", "pomaranc", "limon", "grozd", "jagod", "borovnic", "avokado", "paradižnik", "paradiznik", "kumara", "solata", "koren", "krompir", "čebula", "cebula", "česen", "cesen", "paprika", "brokoli", "cvetač", "cvetac", "špinač", "spinac", "zelenjav", "sadje"]],
+  ["Pijača", ["voda", "sok", "čaj", "caj", "kava", "pivo", "vino", "cola", "limonada", "pijač", "pijac"]],
+  ["Sladko in prigrizki", ["čokolad", "cokolad", "piškot", "piskot", "bonbon", "čips", "cips", "orešč", "oresc", "sladk", "prigriz"]],
+  ["Gospodinjstvo", ["detergent", "čistilo", "cistilo", "papir", "brisač", "brisac", "vrečk", "vreck", "sveča", "sveca", "baterij", "žarnica", "zarnica", "milo", "šampon", "sampon", "zobna"]],
+  ["Pisarniški material", ["zvezek", "svinčnik", "svincnik", "pisalo", "papir a4", "ovojnica", "lepilo", "škarje", "skarje"]],
+  ["Osnovna živila", ["moka", "sladkor", "sol", "olje", "kis", "riž", "riz", "testenine", "špageti", "spageti", "ovseni kosmiči", "kosmici", "fižol", "fizol", "leča", "leca", "konzerva", "omaka"]]
+];
 let state = JSON.parse(localStorage.getItem("nakupovalni-listek") || "null") || {
   store: "", stores: [...defaultStores], categories: [...defaultCategories], items: []
 };
 const $ = id => document.getElementById(id);
-const sortSl = values => [...values].sort((a, b) => {
+const sortSl = values => [...new Set(values)].sort((a, b) => {
   if (a === "Drugo") return 1;
   if (b === "Drugo") return -1;
   return a.localeCompare(b, "sl");
 });
 function save() { localStorage.setItem("nakupovalni-listek", JSON.stringify(state)); }
+function chooseCategory(name) {
+  const text = name.toLowerCase();
+  for (const [category, words] of rules) {
+    if (words.some(word => text.includes(word))) {
+      if (!state.categories.includes(category)) state.categories.push(category);
+      return category;
+    }
+  }
+  return "Drugo";
+}
 function render() {
   state.stores = sortSl(state.stores);
   state.categories = sortSl(state.categories);
   $("storeTitle").textContent = state.store ? "Trgovina · " + state.store : "Trgovina";
-  $("storeSelect").innerHTML = "";
-  const placeholder = document.createElement("option");
-  placeholder.value = "";
-  placeholder.textContent = "Izberi trgovino";
-  $("storeSelect").append(placeholder);
+  $("storeSelect").innerHTML = '<option value="">Izberi trgovino</option>';
   for (const store of state.stores) {
     const option = document.createElement("option");
-    option.value = store;
-    option.textContent = store;
+    option.value = store; option.textContent = store;
     $("storeSelect").append(option);
   }
   $("storeSelect").value = state.store || "";
-  const selectedCategory = $("itemCategory").value;
-  $("itemCategory").innerHTML = "";
-  for (const category of state.categories) {
-    const option = document.createElement("option");
-    option.value = category;
-    option.textContent = category;
-    $("itemCategory").append(option);
-  }
-  if (state.categories.includes(selectedCategory)) $("itemCategory").value = selectedCategory;
 
   const open = state.items.filter(item => !item.done);
   $("listTitle").textContent = open.length ? "Na listku (" + open.length + ")" : "Na listku";
@@ -107,8 +159,7 @@ function render() {
     return;
   }
   for (const category of state.categories) {
-    const items = state.items
-      .filter(item => item.category === category)
+    const items = state.items.filter(item => item.category === category)
       .sort((a, b) => Number(a.done) - Number(b.done) || a.name.localeCompare(b.name, "sl"));
     if (!items.length) continue;
     const section = document.createElement("section");
@@ -121,66 +172,46 @@ function render() {
       const li = document.createElement("li");
       if (item.done) li.className = "done";
       const check = document.createElement("button");
-      check.className = "check";
-      check.textContent = item.done ? "✓" : "";
+      check.className = "check"; check.textContent = item.done ? "✓" : "";
       check.setAttribute("aria-label", item.done ? "Vrni na listek" : "Odkljukaj");
       check.onclick = () => { item.done = !item.done; save(); render(); };
       const name = document.createElement("span");
-      name.className = "name";
-      name.textContent = item.name;
-      const qty = document.createElement("span");
-      qty.className = "qty";
-      qty.textContent = item.qty || "";
+      name.className = "name"; name.textContent = item.name;
+      const badge = document.createElement("span");
+      badge.className = "badge"; badge.textContent = item.qty || "";
+      badge.style.display = item.qty ? "" : "none";
       const del = document.createElement("button");
-      del.className = "delete";
-      del.textContent = "🗑️";
+      del.className = "delete"; del.textContent = "🗑️";
       del.setAttribute("aria-label", "Izbriši " + item.name);
-      del.onclick = () => {
-        state.items = state.items.filter(other => other.id !== item.id);
-        save(); render();
-      };
-      li.append(check, name, qty, del);
+      del.onclick = () => { state.items = state.items.filter(other => other.id !== item.id); save(); render(); };
+      li.append(check, name, badge, del);
       ul.append(li);
     }
     section.append(ul);
     $("list").append(section);
   }
 }
-$("addForm").onsubmit = event => {
-  event.preventDefault();
-  const name = $("itemName").value.trim();
-  if (!name) return;
-  state.items.push({
-    id: Date.now() + Math.random(),
-    name,
-    qty: $("itemQty").value.trim(),
-    category: $("itemCategory").value,
-    done: false
-  });
-  $("itemName").value = "";
-  $("itemQty").value = "";
-  save(); render();
-  $("itemName").focus();
-};
-$("storeSelect").onchange = () => {
-  state.store = $("storeSelect").value;
-  save(); render();
-};
+$("storeSelect").onchange = () => { state.store = $("storeSelect").value; save(); render(); };
 $("addStore").onclick = () => {
   const name = prompt("Ime nove trgovine:");
   if (!name || !name.trim()) return;
   const clean = name.trim();
   if (!state.stores.includes(clean)) state.stores.push(clean);
-  state.store = clean;
-  save(); render();
+  state.store = clean; save(); render();
 };
-$("addCategory").onclick = () => {
-  const name = prompt("Ime nove kategorije:");
-  if (!name || !name.trim()) return;
-  const clean = name.trim();
-  if (!state.categories.includes(clean)) state.categories.push(clean);
-  save(); render();
-  $("itemCategory").value = clean;
+$("qtyMinus").onclick = () => { $("qtyAmount").value = Math.max(0, (parseFloat($("qtyAmount").value) || 0) - 1); };
+$("qtyPlus").onclick = () => { $("qtyAmount").value = (parseFloat($("qtyAmount").value) || 0) + 1; };
+$("addForm").onsubmit = event => {
+  event.preventDefault();
+  const name = $("itemName").value.trim();
+  if (!name) return;
+  const category = chooseCategory(name);
+  const amount = $("qtyAmount").value.trim();
+  const qty = amount ? amount.replace(".", ",") + " " + $("qtyUnit").value : "";
+  state.items.push({ id: Date.now() + Math.random(), name, qty, category, done: false });
+  $("notice").textContent = "Dodano v kategorijo ›" + category + "‹";
+  $("itemName").value = ""; $("qtyAmount").value = "1";
+  save(); render(); $("itemName").focus();
 };
 render();
 </script>
