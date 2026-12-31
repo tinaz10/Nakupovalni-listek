@@ -82,6 +82,9 @@
     font-weight: 800; cursor: pointer; box-shadow: 0 10px 24px rgba(234,88,12,.25);
   }
   .notice { min-height: 1.4em; color: #166534; font-weight: 600; }
+  .adder { display: none; grid-template-columns: 1fr auto; gap: 8px; margin-top: 8px; }
+  .adder.open { display: grid; }
+  form.add .adder { margin-top: 0; }
   .category { margin-top: 22px; }
   .category h3 { margin: 0 0 8px; font-size: 1rem; }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -113,6 +116,10 @@
     </div>
     <button class="secondary" id="addStore" type="button">+ Dodaj</button>
   </div>
+  <div class="adder" id="storeAdder">
+    <input id="newStoreName" placeholder="Ime nove trgovine" autocomplete="off">
+    <button class="secondary" id="saveStore" type="button">Shrani</button>
+  </div>
 
   <h2>Dodaj izdelek</h2>
   <form class="add" id="addForm">
@@ -123,6 +130,10 @@
         <div class="menu" id="categoryMenu" role="listbox"></div>
       </div>
       <button class="secondary" id="addCategory" type="button">+ Dodaj</button>
+    </div>
+    <div class="adder" id="categoryAdder">
+      <input id="newCategoryName" placeholder="Ime nove kategorije" autocomplete="off">
+      <button class="secondary" id="saveCategory" type="button">Shrani</button>
     </div>
     <label class="muted" for="qtyAmount">Količina</label>
     <div class="qty">
@@ -158,8 +169,13 @@ const rules = [
   ["Pisarniški material", ["zvezek", "svinčnik", "svincnik", "pisalo", "papir a4", "ovojnica", "lepilo", "škarje", "skarje"]],
   ["Osnovna živila", ["moka", "sladkor", "sol", "olje", "kis", "riž", "riz", "testenine", "špageti", "spageti", "ovseni kosmiči", "kosmici", "fižol", "fizol", "leča", "leca", "konzerva", "omaka"]]
 ];
-let state = JSON.parse(localStorage.getItem("nakupovalni-listek") || "null") || {
-  store: "", stores: [...defaultStores], categories: [...defaultCategories], items: []
+let savedState = null;
+try { savedState = JSON.parse(localStorage.getItem("nakupovalni-listek") || "null"); } catch (e) { savedState = null; }
+let state = {
+  store: savedState && typeof savedState.store === "string" ? savedState.store : "",
+  stores: [...new Set([...defaultStores, ...((savedState && savedState.stores) || [])])],
+  categories: [...new Set([...defaultCategories, ...((savedState && savedState.categories) || [])])],
+  items: savedState && Array.isArray(savedState.items) ? savedState.items : []
 };
 let selectedCategory = "Samodejno";
 const categoryIcons = {
@@ -276,19 +292,30 @@ function render() {
   }
 }
 $("addCategory").onclick = () => {
-  const name = prompt("Ime nove kategorije:");
-  if (!name || !name.trim()) return;
-  const clean = name.trim();
+  $("categoryAdder").classList.toggle("open");
+  $("newCategoryName").focus();
+};
+$("saveCategory").onclick = () => {
+  const clean = $("newCategoryName").value.trim();
+  if (!clean) return;
   if (!state.categories.includes(clean)) state.categories.push(clean);
   selectedCategory = clean;
+  $("newCategoryName").value = "";
+  $("categoryAdder").classList.remove("open");
   save(); render();
 };
 $("addStore").onclick = () => {
-  const name = prompt("Ime nove trgovine:");
-  if (!name || !name.trim()) return;
-  const clean = name.trim();
+  $("storeAdder").classList.toggle("open");
+  $("newStoreName").focus();
+};
+$("saveStore").onclick = () => {
+  const clean = $("newStoreName").value.trim();
+  if (!clean) return;
   if (!state.stores.includes(clean)) state.stores.push(clean);
-  state.store = clean; save(); render();
+  state.store = clean;
+  $("newStoreName").value = "";
+  $("storeAdder").classList.remove("open");
+  save(); render();
 };
 $("qtyMinus").onclick = () => { $("qtyAmount").value = Math.max(0, (parseFloat($("qtyAmount").value) || 0) - 1); };
 $("qtyPlus").onclick = () => { $("qtyAmount").value = (parseFloat($("qtyAmount").value) || 0) + 1; };
