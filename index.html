@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ea580c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Listek">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
 <title>Nakupovalni listek</title>
 <style>
   :root { color-scheme: light; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -107,6 +115,8 @@
 <main>
   <h1>🛒 Nakupovalni listek</h1>
   <p class="muted">Listek se shrani v tem brskalniku. Kategorijo izbere sam glede na izdelek.</p>
+  <button class="secondary" id="installApp" type="button">📱 Namesti kot aplikacijo</button>
+  <p class="muted" id="installHelp"></p>
 
   <h2 id="storeTitle">Trgovina</h2>
   <div class="row">
@@ -333,6 +343,27 @@ $("addForm").onsubmit = event => {
   $("itemName").value = ""; $("qtyAmount").value = "1";
   save(); render(); $("itemName").focus();
 };
+let installPrompt = null;
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  installPrompt = event;
+});
+$("installApp").onclick = async () => {
+  if (installPrompt) {
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+    return;
+  }
+  const isApple = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  $("installHelp").textContent = isApple
+    ? "Na iPadu ali iPhonu v Safariju tapni gumb Deli, nato »Dodaj na začetni zaslon«."
+    : "Na Androidu v Chromu tapni meni ⋮, nato »Namesti aplikacijo« ali »Dodaj na začetni zaslon«.";
+};
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js"));
+}
 render();
 </script>
 </body>
