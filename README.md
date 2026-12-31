@@ -1,20 +1,21 @@
 # Nakupovalni listek
 
-Splošni nakupovalni listek v slovenščini, ustvarjen kot prostor v Muse.
+Splošni nakupovalni listek v slovenščini, ki ga lahko uporabljaš prek GitHuba.
+
+## Uporaba prek GitHuba
+
+Odpri datoteko [`index.html`](index.html) prek GitHub Pages:
+
+https://tinaz10.github.io/Nakupovalni-listek/
+
+Listek se shrani v brskalniku na napravi, kjer ga uporabljaš.
 
 ## Kaj omogoča
 
 - Dodajanje izdelkov z imenom, količino in kategorijo
-- Odkljukavanje izdelkov v razdelek »V vozičku«
+- Odkljukavanje kupljenih izdelkov
 - Brisanje posameznih izdelkov z gumbom s košarico
 - Razvrščanje kategorij, trgovin in izdelkov po abecedi
 - Dodajanje novih trgovin in kategorij
-- Predloge pogostih nakupov za hitro ponovno dodajanje
-
-## Kategorije
-
-Med kategorijami so med drugim sadje in zelenjava, kruh in pecivo, mlečni izdelki, meso in ribe, osnovna živila, pijača, sladko in prigrizki, gospodinjstvo, veganski izdelki ter kategorija »Za Fonzija«.
-
-## Trgovine
-
-Listek lahko povežeš s slovensko trgovino, na primer Mercator, Spar, Tuš, Hofer, Lidl, Eurospin, Jager ali E.Leclerc, ali dodaš svojo trgovino.
+- Kategorije, med njimi veganski izdelki in »Za Fonzija«
+- Slovenske trgovine: Mercator, Spar, Tuš, Hofer, Lidl, Eurospin, Jager in E.Leclerc

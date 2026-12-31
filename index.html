@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nakupovalni listek</title>
+<style>
+  :root { color-scheme: light; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { margin: 0; background: #fff7ed; color: #1f2937; }
+  main { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { margin: 8px 0 4px; font-size: 2rem; }
+  h2 { margin: 28px 0 10px; font-size: 1.1rem; }
+  .muted { color: #6b7280; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  button, input, select { font: inherit; }
+  .chip { border: 1px solid #fdba74; background: #fff; border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+  .chip.selected { background: #ea580c; border-color: #ea580c; color: #fff; font-weight: 600; }
+  form.add { display: grid; grid-template-columns: 1fr 110px; gap: 8px; margin-top: 12px; }
+  form.add select { grid-column: 1 / -1; }
+  input, select { border: 1px solid #d1d5db; border-radius: 12px; padding: 12px; background: #fff; min-width: 0; }
+  .primary { grid-column: 1 / -1; border: 0; border-radius: 12px; padding: 13px; background: #ea580c; color: #fff; font-weight: 700; cursor: pointer; }
+  .secondary { border: 1px dashed #ea580c; color: #c2410c; background: #fff; border-radius: 12px; padding: 11px 14px; cursor: pointer; margin-top: 12px; }
+  .category { margin-top: 22px; }
+  .category h3 { margin: 0 0 8px; font-size: 1rem; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  li { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid #fed7aa; border-radius: 14px; padding: 12px; }
+  li.done .name { text-decoration: line-through; color: #6b7280; }
+  .check { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #ea580c; background: #fff; cursor: pointer; flex: none; }
+  li.done .check { background: #ea580c; color: #fff; }
+  .name { flex: 1; font-weight: 600; overflow-wrap: anywhere; }
+  .qty { color: #6b7280; }
+  .delete { border: 0; background: transparent; font-size: 1.2rem; cursor: pointer; padding: 6px; }
+  .empty { background: #fff; border: 1px dashed #fdba74; border-radius: 14px; padding: 18px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🛒 Nakupovalni listek</h1>
+  <p class="muted">Listek se shrani v tem brskalniku.</p>
+
+  <h2 id="storeTitle">Trgovina</h2>
+  <div class="chips" id="stores"></div>
+  <button class="secondary" id="addStoreOrCategory" type="button">+ Dodaj trgovino ali kategorijo</button>
+
+  <h2>Dodaj izdelek</h2>
+  <form class="add" id="addForm">
+    <input id="itemName" placeholder="Ime izdelka" required autocomplete="off">
+    <input id="itemQty" placeholder="Količina" autocomplete="off">
+    <select id="itemCategory"></select>
+    <button class="primary" type="submit">Dodaj na listek</button>
+  </form>
+
+  <h2 id="listTitle">Na listku</h2>
+  <div id="list"></div>
+</main>
+<script>
+const defaultStores = ["E.Leclerc", "Eurospin", "Hofer", "Jager", "Lidl", "Mercator", "Spar", "Tuš"];
+const defaultCategories = ["Gospodinjstvo", "Kruh in pecivo", "Meso in ribe", "Mlečni izdelki", "Osnovna živila", "Pijača", "Sadje in zelenjava", "Sladko in prigrizki", "Veganski izdelki", "Za Fonzija", "Drugo"];
+let state = JSON.parse(localStorage.getItem("nakupovalni-listek") || "null") || {
+  store: "", stores: [...defaultStores], categories: [...defaultCategories], items: []
+};
+const $ = id => document.getElementById(id);
+const sortSl = values => [...values].sort((a, b) => {
+  if (a === "Drugo") return 1;
+  if (b === "Drugo") return -1;
+  return a.localeCompare(b, "sl");
+});
+function save() { localStorage.setItem("nakupovalni-listek", JSON.stringify(state)); }
+function render() {
+  state.stores = sortSl(state.stores);
+  state.categories = sortSl(state.categories);
+  $("storeTitle").textContent = state.store ? "Trgovina · " + state.store : "Trgovina";
+  $("stores").innerHTML = "";
+  for (const store of state.stores) {
+    const button = document.createElement("button");
+    button.className = "chip" + (store === state.store ? " selected" : "");
+    button.textContent = store;
+    button.onclick = () => { state.store = store; save(); render(); };
+    $("stores").append(button);
+  }
+  const selectedCategory = $("itemCategory").value;
+  $("itemCategory").innerHTML = "";
+  for (const category of state.categories) {
+    const option = document.createElement("option");
+    option.value = category;
+    option.textContent = category;
+    $("itemCategory").append(option);
+  }
+  if (state.categories.includes(selectedCategory)) $("itemCategory").value = selectedCategory;
+
+  const open = state.items.filter(item => !item.done);
+  $("listTitle").textContent = open.length ? "Na listku (" + open.length + ")" : "Na listku";
+  $("list").innerHTML = "";
+  if (!state.items.length) {
+    $("list").innerHTML = '<div class="empty">Listek je prazen. Dodaj prvi izdelek zgoraj.</div>';
+    return;
+  }
+  for (const category of state.categories) {
+    const items = state.items
+      .filter(item => item.category === category)
+      .sort((a, b) => Number(a.done) - Number(b.done) || a.name.localeCompare(b.name, "sl"));
+    if (!items.length) continue;
+    const section = document.createElement("section");
+    section.className = "category";
+    const heading = document.createElement("h3");
+    heading.textContent = category;
+    section.append(heading);
+    const ul = document.createElement("ul");
+    for (const item of items) {
+      const li = document.createElement("li");
+      if (item.done) li.className = "done";
+      const check = document.createElement("button");
+      check.className = "check";
+      check.textContent = item.done ? "✓" : "";
+      check.setAttribute("aria-label", item.done ? "Vrni na listek" : "Odkljukaj");
+      check.onclick = () => { item.done = !item.done; save(); render(); };
+      const name = document.createElement("span");
+      name.className = "name";
+      name.textContent = item.name;
+      const qty = document.createElement("span");
+      qty.className = "qty";
+      qty.textContent = item.qty || "";
+      const del = document.createElement("button");
+      del.className = "delete";
+      del.textContent = "🗑️";
+      del.setAttribute("aria-label", "Izbriši " + item.name);
+      del.onclick = () => {
+        state.items = state.items.filter(other => other.id !== item.id);
+        save(); render();
+      };
+      li.append(check, name, qty, del);
+      ul.append(li);
+    }
+    section.append(ul);
+    $("list").append(section);
+  }
+}
+$("addForm").onsubmit = event => {
+  event.preventDefault();
+  const name = $("itemName").value.trim();
+  if (!name) return;
+  state.items.push({
+    id: Date.now() + Math.random(),
+    name,
+    qty: $("itemQty").value.trim(),
+    category: $("itemCategory").value,
+    done: false
+  });
+  $("itemName").value = "";
+  $("itemQty").value = "";
+  save(); render();
+  $("itemName").focus();
+};
+$("addStoreOrCategory").onclick = () => {
+  const kind = prompt("Kaj želiš dodati? Vpiši: trgovina ali kategorija");
+  if (!kind) return;
+  const name = prompt("Ime:");
+  if (!name || !name.trim()) return;
+  const clean = name.trim();
+  if (kind.trim().toLowerCase().startsWith("t")) {
+    if (!state.stores.includes(clean)) state.stores.push(clean);
+    state.store = clean;
+  } else if (kind.trim().toLowerCase().startsWith("k")) {
+    if (!state.categories.includes(clean)) state.categories.push(clean);
+    save(); render();
+    $("itemCategory").value = clean;
+    return;
+  } else {
+    alert("Vpiši »trgovina« ali »kategorija«.");
+    return;
+  }
+  save(); render();
+};
+render();
+</script>
+</body>
+</html>
