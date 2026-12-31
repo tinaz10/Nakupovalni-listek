@@ -19,7 +19,9 @@
   form.add select { grid-column: 1 / -1; }
   input, select { border: 1px solid #d1d5db; border-radius: 12px; padding: 12px; background: #fff; min-width: 0; }
   .primary { grid-column: 1 / -1; border: 0; border-radius: 12px; padding: 13px; background: #ea580c; color: #fff; font-weight: 700; cursor: pointer; }
-  .secondary { border: 1px dashed #ea580c; color: #c2410c; background: #fff; border-radius: 12px; padding: 11px 14px; cursor: pointer; margin-top: 12px; }
+  .secondary { border: 1px dashed #ea580c; color: #c2410c; background: #fff; border-radius: 12px; padding: 11px 14px; cursor: pointer; white-space: nowrap; }
+  .row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: stretch; }
+  form.add .row { grid-column: 1 / -1; }
   .category { margin-top: 22px; }
   .category h3 { margin: 0 0 8px; font-size: 1rem; }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -39,14 +41,19 @@
   <p class="muted">Listek se shrani v tem brskalniku.</p>
 
   <h2 id="storeTitle">Trgovina</h2>
-  <div class="chips" id="stores"></div>
-  <button class="secondary" id="addStoreOrCategory" type="button">+ Dodaj trgovino ali kategorijo</button>
+  <div class="row">
+    <select id="storeSelect" aria-label="Trgovina"></select>
+    <button class="secondary" id="addStore" type="button">+ Dodaj trgovino</button>
+  </div>
 
   <h2>Dodaj izdelek</h2>
   <form class="add" id="addForm">
     <input id="itemName" placeholder="Ime izdelka" required autocomplete="off">
     <input id="itemQty" placeholder="Količina" autocomplete="off">
-    <select id="itemCategory"></select>
+    <div class="row">
+      <select id="itemCategory" aria-label="Kategorija"></select>
+      <button class="secondary" id="addCategory" type="button">+ Dodaj kategorijo</button>
+    </div>
     <button class="primary" type="submit">Dodaj na listek</button>
   </form>
 
@@ -70,14 +77,18 @@ function render() {
   state.stores = sortSl(state.stores);
   state.categories = sortSl(state.categories);
   $("storeTitle").textContent = state.store ? "Trgovina · " + state.store : "Trgovina";
-  $("stores").innerHTML = "";
+  $("storeSelect").innerHTML = "";
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "Izberi trgovino";
+  $("storeSelect").append(placeholder);
   for (const store of state.stores) {
-    const button = document.createElement("button");
-    button.className = "chip" + (store === state.store ? " selected" : "");
-    button.textContent = store;
-    button.onclick = () => { state.store = store; save(); render(); };
-    $("stores").append(button);
+    const option = document.createElement("option");
+    option.value = store;
+    option.textContent = store;
+    $("storeSelect").append(option);
   }
+  $("storeSelect").value = state.store || "";
   const selectedCategory = $("itemCategory").value;
   $("itemCategory").innerHTML = "";
   for (const category of state.categories) {
@@ -151,25 +162,25 @@ $("addForm").onsubmit = event => {
   save(); render();
   $("itemName").focus();
 };
-$("addStoreOrCategory").onclick = () => {
-  const kind = prompt("Kaj želiš dodati? Vpiši: trgovina ali kategorija");
-  if (!kind) return;
-  const name = prompt("Ime:");
+$("storeSelect").onchange = () => {
+  state.store = $("storeSelect").value;
+  save(); render();
+};
+$("addStore").onclick = () => {
+  const name = prompt("Ime nove trgovine:");
   if (!name || !name.trim()) return;
   const clean = name.trim();
-  if (kind.trim().toLowerCase().startsWith("t")) {
-    if (!state.stores.includes(clean)) state.stores.push(clean);
-    state.store = clean;
-  } else if (kind.trim().toLowerCase().startsWith("k")) {
-    if (!state.categories.includes(clean)) state.categories.push(clean);
-    save(); render();
-    $("itemCategory").value = clean;
-    return;
-  } else {
-    alert("Vpiši »trgovina« ali »kategorija«.");
-    return;
-  }
+  if (!state.stores.includes(clean)) state.stores.push(clean);
+  state.store = clean;
   save(); render();
+};
+$("addCategory").onclick = () => {
+  const name = prompt("Ime nove kategorije:");
+  if (!name || !name.trim()) return;
+  const clean = name.trim();
+  if (!state.categories.includes(clean)) state.categories.push(clean);
+  save(); render();
+  $("itemCategory").value = clean;
 };
 render();
 </script>
