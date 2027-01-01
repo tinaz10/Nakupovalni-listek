@@ -118,6 +118,14 @@
   <button class="secondary" id="installApp" type="button">📱 Namesti kot aplikacijo</button>
   <p class="muted" id="installHelp"></p>
 
+  <h2>Sinhronizacija prek GitHuba</h2>
+  <div class="row">
+    <input id="githubToken" type="password" placeholder="GitHub žeton (samo za ta repozitorij)" autocomplete="off">
+    <button class="secondary" id="saveToken" type="button">Shrani žeton</button>
+  </div>
+  <p class="muted" id="syncStatus">Brez žetona se listek shrani samo na tej napravi.</p>
+  <button class="secondary" id="syncNow" type="button">↻ Sinhroniziraj zdaj</button>
+
   <h2 id="storeTitle">Trgovina</h2>
   <div class="row">
     <div class="dropdown" id="storeDropdown">
@@ -200,7 +208,89 @@ const sortSl = values => [...new Set(values)].sort((a, b) => {
   if (b === "Drugo") return -1;
   return a.localeCompare(b, "sl");
 });
-function save() { localStorage.setItem("nakupovalni-listek", JSON.stringify(state)); }
+const GITHUB_OWNER = "tinaz10";
+const GITHUB_REPO = "Nakupovalni-listek";
+let syncTimer = null;
+let syncing = false;
+function save() {
+  state.updatedAt = new Date().toISOString();
+  localStorage.setItem("nakupovalni-listek", JSON.stringify(state));
+  scheduleSync();
+}
+function githubToken() { return localStorage.getItem("nakupovalni-listek-token") || ""; }
+function setSyncStatus(text) { const el = $("syncStatus"); if (el) el.textContent = text; }
+function scheduleSync() {
+  if (!githubToken()) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => pushToGitHub(), 1200);
+}
+async function fetchRemote() {
+  const response = await fetch(
+    "https://api.github.com/repos/" + GITHUB_OWNER + "/" + GITHUB_REPO + "/contents/list.json?ref=main",
+    { headers: { "Accept": "application/vnd.github+json" }, cache: "no-store" }
+  );
+  if (!response.ok) throw new Error("GitHub " + response.status);
+  const data = await response.json();
+  const text = decodeURIComponent(escape(atob(data.content.replace(/\n/g, ""))));
+  return { sha: data.sha, state: JSON.parse(text) };
+}
+async function pullFromGitHub() {
+  try {
+    const remote = await fetchRemote();
+    const remoteTime = Date.parse(remote.state.updatedAt || 0) || 0;
+    const localTime = Date.parse(state.updatedAt || 0) || 0;
+    if (remoteTime > localTime) {
+      state = {
+        store: remote.state.store || "",
+        stores: [...new Set([...defaultStores, ...(remote.state.stores || [])])],
+        categories: [...new Set([...defaultCategories, ...(remote.state.categories || [])])],
+        items: Array.isArray(remote.state.items) ? remote.state.items : [],
+        updatedAt: remote.state.updatedAt
+      };
+      localStorage.setItem("nakupovalni-listek", JSON.stringify(state));
+      render();
+    }
+    setSyncStatus(githubToken()
+      ? "Sinhronizacija je vklopljena. Zadnja posodobitev: " + new Date(remote.state.updatedAt || Date.now()).toLocaleString("sl-SI")
+      : "Listek je naložen z GitHuba. Za shranjevanje sprememb dodaj žeton.");
+    return remote;
+  } catch (e) {
+    setSyncStatus("Sinhronizacije ni bilo mogoče preveriti. Listek deluje lokalno.");
+    return null;
+  }
+}
+async function pushToGitHub() {
+  const token = githubToken();
+  if (!token || syncing) return;
+  syncing = true;
+  try {
+    const remote = await fetchRemote();
+    const content = btoa(unescape(encodeURIComponent(JSON.stringify(state, null, 2))));
+    const response = await fetch(
+      "https://api.github.com/repos/" + GITHUB_OWNER + "/" + GITHUB_REPO + "/contents/list.json",
+      {
+        method: "PUT",
+        headers: {
+          "Accept": "application/vnd.github+json",
+          "Authorization": "Bearer " + token,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message: "Sinhroniziraj nakupovalni listek",
+          content,
+          sha: remote.sha,
+          branch: "main"
+        })
+      }
+    );
+    if (!response.ok) throw new Error("GitHub " + response.status);
+    setSyncStatus("Sinhronizirano: " + new Date().toLocaleString("sl-SI"));
+  } catch (e) {
+    setSyncStatus("Sinhronizacija ni uspela. Preveri žeton in povezavo.");
+  } finally {
+    syncing = false;
+  }
+}
 function chooseCategory(name) {
   const text = name.toLowerCase();
   for (const [category, words] of rules) {
@@ -361,10 +451,23 @@ $("installApp").onclick = async () => {
     ? "Na iPadu ali iPhonu v Safariju tapni gumb Deli, nato »Dodaj na začetni zaslon«."
     : "Na Androidu v Chromu tapni meni ⋮, nato »Namesti aplikacijo« ali »Dodaj na začetni zaslon«.";
 };
+$("githubToken").value = githubToken();
+$("saveToken").onclick = async () => {
+  const token = $("githubToken").value.trim();
+  if (token) localStorage.setItem("nakupovalni-listek-token", token);
+  else localStorage.removeItem("nakupovalni-listek-token");
+  setSyncStatus(token ? "Žeton je shranjen samo na tej napravi." : "Žeton je odstranjen s te naprave.");
+  if (token) await pushToGitHub();
+};
+$("syncNow").onclick = async () => {
+  const remote = await pullFromGitHub();
+  if (remote && githubToken()) await pushToGitHub();
+};
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js"));
 }
 render();
+pullFromGitHub();
 </script>
 </body>
 </html>
