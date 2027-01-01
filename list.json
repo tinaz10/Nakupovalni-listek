@@ -1,1 +1,29 @@
-{"categories":["Gospodinjstvo","Kruh in pecivo","Meso in ribe","Mlečni izdelki","Osnovna živila","Pijača","Sadje in zelenjava","Sladko in prigrizki","Veganski izdelki","Za Fonzija","Drugo"],"items":[],"store":"","stores":["E.Leclerc","Eurospin","Hofer","IP Dana","Jager","Lidl","Mercator","Spar","Tuš"],"updatedAt":"2027-01-01T00:00:00.000Z"}
+{
+  "store": "",
+  "stores": [
+    "E.Leclerc",
+    "Eurospin",
+    "Hofer",
+    "IP Dana",
+    "Jager",
+    "Lidl",
+    "Mercator",
+    "Spar",
+    "Tuš"
+  ],
+  "categories": [
+    "Gospodinjstvo",
+    "Kruh in pecivo",
+    "Meso in ribe",
+    "Mlečni izdelki",
+    "Osnovna živila",
+    "Pijača",
+    "Sadje in zelenjava",
+    "Sladko in prigrizki",
+    "Veganski izdelki",
+    "Za Fonzija",
+    "Drugo"
+  ],
+  "items": [],
+  "updatedAt": "2027-01-01T00:00:00.000Z"
+}
